@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI API Cost Calculator — AIPriceChart</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div class="brand">
+          <img src="icons/icon32.png" alt="AIPriceChart" class="brand-icon" />
+          <div>
+            <h1>AI API Cost Calculator</h1>
+            <p class="subtitle">Offline snapshot · Zero permissions · AIPriceChart</p>
+          </div>
+        </div>
+        <div class="tabs" role="tablist">
+          <button id="tab-llm" class="tab active" role="tab" aria-selected="true" type="button">
+            LLM Tokens
+          </button>
+          <button id="tab-video" class="tab" role="tab" aria-selected="false" type="button">
+            AI Video
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <!-- LLM Mode -->
+        <section id="panel-llm" class="panel">
+          <div class="form-grid">
+            <label class="field full">
+              <span>Primary Model</span>
+              <select id="llm-model"></select>
+            </label>
+            <label class="field">
+              <span>Input Tokens / Req</span>
+              <input id="llm-input" type="number" min="0" max="10000000" step="100" value="2000" />
+            </label>
+            <label class="field">
+              <span>Output Tokens / Req</span>
+              <input id="llm-output" type="number" min="0" max="10000000" step="100" value="800" />
+            </label>
+            <label class="field">
+              <span>Requests / Day</span>
+              <input id="llm-reqs" type="number" min="1" max="10000000" step="50" value="500" />
+            </label>
+            <label class="field">
+              <span>Prompt Cache Hit: <strong id="llm-cache-label">30%</strong></span>
+              <input id="llm-cache" type="range" min="0" max="90" step="5" value="30" />
+            </label>
+          </div>
+
+          <div class="presets">
+            <button type="button" class="pill" data-llm-preset="chat">Chat App (2k/800 · 500/d)</button>
+            <button type="button" class="pill" data-llm-preset="coding">Coding Agent (12k/2k · 300/d)</button>
+            <button type="button" class="pill" data-llm-preset="rag">RAG Scale (6k/600 · 5k/d)</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi highlight">
+              <span class="kpi-label">Monthly Est. (30d)</span>
+              <strong id="llm-monthly" class="kpi-value">$0.00</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Daily Cost</span>
+              <strong id="llm-daily" class="kpi-value">$0.00</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Per Request</span>
+              <strong id="llm-per-req" class="kpi-value">$0.0000</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Cache Savings / Mo</span>
+              <strong id="llm-cache-save" class="kpi-value positive">$0.00</strong>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2>Monthly Comparison (Same Workload)</h2>
+            <span id="llm-volume-meta" class="meta"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th class="num">In / Out ($/1M)</th>
+                  <th class="num">Monthly</th>
+                  <th class="num">vs Selected</th>
+                </tr>
+              </thead>
+              <tbody id="llm-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Video Mode -->
+        <section id="panel-video" class="panel hidden">
+          <div class="form-grid">
+            <label class="field full">
+              <span>Primary Video Model</span>
+              <select id="vid-model"></select>
+            </label>
+            <label class="field">
+              <span>Clip Length (sec)</span>
+              <input id="vid-sec" type="number" min="1" max="120" step="1" value="8" />
+            </label>
+            <label class="field">
+              <span>Clips / Day</span>
+              <input id="vid-clips" type="number" min="1" max="100000" step="1" value="15" />
+            </label>
+          </div>
+
+          <div class="presets">
+            <button type="button" class="pill" data-vid-preset="short">Shorts (5s · 10/d)</button>
+            <button type="button" class="pill" data-vid-preset="ads">Ad Studio (8s · 30/d)</button>
+            <button type="button" class="pill" data-vid-preset="agency">Agency (10s · 100/d)</button>
+          </div>
+
+          <div class="kpi-grid cols-3">
+            <div class="kpi highlight">
+              <span class="kpi-label">Monthly Est. (30d)</span>
+              <strong id="vid-monthly" class="kpi-value">$0.00</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Cost / Clip</span>
+              <strong id="vid-per-clip" class="kpi-value">$0.00</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Daily Cost</span>
+              <strong id="vid-daily" class="kpi-value">$0.00</strong>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2>Video API Comparison (Kling · Veo · Sora)</h2>
+            <span id="vid-volume-meta" class="meta"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th class="num">$/sec</th>
+                  <th class="num">Per Clip</th>
+                  <th class="num">Monthly</th>
+                </tr>
+              </thead>
+              <tbody id="vid-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <a
+          class="cta-btn"
+          href="https://aipricechart.com/?utm_source=chrome_ext&utm_medium=extension&utm_campaign=quick_calc"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Live 270+ Model Prices on AIPriceChart.com ↗
+        </a>
+        <div class="footer-links">
+          <a href="https://aipricechart.com/models?utm_source=chrome_ext&utm_medium=extension" target="_blank" rel="noopener noreferrer">LLM Table</a>
+          <span>·</span>
+          <a href="https://aipricechart.com/video?utm_source=chrome_ext&utm_medium=extension" target="_blank" rel="noopener noreferrer">Video Prices</a>
+          <span>·</span>
+          <a href="https://aipricechart.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
